@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { projectPointToNormalizedContour, resolveTabCenters } from '../cam/toolpath'
 import type { Point } from '../model'
+import { useAppStore } from '../store'
+
+const beginStoreTransient = () => useAppStore.getState().beginTransient()
+const commitStoreTransient = () => useAppStore.getState().commit()
 
 interface TabHandlesOverlayProps {
   contour: Point[]
@@ -56,7 +60,7 @@ export const TabHandlesOverlay: React.FC<TabHandlesOverlayProps> = ({
     }
 
     const handlePointerUp = () => {
-      useAppStoreCommit()
+      commitStoreTransient()
       setDraggingIdx(null)
     }
 
@@ -82,7 +86,7 @@ export const TabHandlesOverlay: React.FC<TabHandlesOverlayProps> = ({
             style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
             onPointerDown={(e) => {
               e.stopPropagation()
-              useAppStoreBegin()
+              beginStoreTransient()
               setDraggingIdx(idx)
             }}
           >
@@ -99,9 +103,3 @@ export const TabHandlesOverlay: React.FC<TabHandlesOverlayProps> = ({
     </g>
   )
 }
-
-// Transient undo helpers so dragging a tab creates one clean undo entry
-import { useAppStore } from '../store'
-const useAppStoreBegin = () => useAppStore.getState().beginTransient()
-const useAppStoreCommit = () => useAppStore.getState().commit()
-
