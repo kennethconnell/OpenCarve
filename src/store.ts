@@ -330,7 +330,7 @@ setCut: (ids, patch) =>
 setProject((p) => {
 const t = p.stock.thickness
 const vbit = vcarveBit(p)
-const cut = (s: Shape, patch: Partial) => {
+const cut = (s: Shape, patch: Partial<Cut>) => {
 const c = { ...(s.cut ?? defaultCut(t)), ...patch }
 // Becoming a V-carve: start no deeper than the V-bit can cut, so a default project doesn't warn.
 if (patch.type === 'vcarve' && s.cut?.type !== 'vcarve' && vbit) c.depth = Math.min(c.depth, vbitMaxDepth(vbit))
