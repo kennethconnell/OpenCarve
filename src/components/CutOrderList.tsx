@@ -5,9 +5,8 @@ export interface CutOrderItem {
   name?: string;
   type: string;
   cutSettings: {
-    cutType: 'inside' | 'outside' | 'on' | 'pocket';
-    cutOrder?: number;
-  };
+  cutType: 'pocket' | 'vcarve' | 'outside' | 'inside' | 'on'
+  cutOrder?: number
 }
 
 interface CutOrderListProps {
