@@ -714,7 +714,7 @@ import {
   resolveTabCenters,
   sortShapesForToolpath,
   type CutSettings,
-} from './toolpath';
+} from './toolpath'
 
 // 100mm x 100mm square (total perimeter = 400mm)
 // Normalized positions:
@@ -722,61 +722,60 @@ import {
 // 0.25 = (100, 0)
 // 0.50 = (100, 100)
 // 0.75 = (0, 100)
-const squareContour = [
-  { x: 0, y: 0 },
-  { x: 100, y: 0 },
-  { x: 100, y: 100 },
-  { x: 0, y: 100 },
-];
+const squareContour: Point[] = [,
+ ,
+ ,
+ ,
+]
 
 describe('resolveTabCenters', () => {
   it('places tabs at exact custom normalized positions when provided', () => {
     // Midpoint of bottom edge (0.125) and midpoint of top edge (0.625)
-    const centers = resolveTabCenters(squareContour, 4, [0.125, 0.625]);
+    const centers = resolveTabCenters(squareContour, 4, [0.125, 0.625])
 
-    expect(centers).toHaveLength(2);
-    expect(centers[0].x).toBeCloseTo(50);
-    expect(centers[0].y).toBeCloseTo(0);
+    expect(centers).toHaveLength(2)
+    expect(centers[0][0]).toBeCloseTo(50)
+    expect(centers[0][1]).toBeCloseTo(0)
 
-    expect(centers[1].x).toBeCloseTo(50);
-    expect(centers[1].y).toBeCloseTo(100);
-  });
+    expect(centers[1][0]).toBeCloseTo(50)
+    expect(centers[1][1]).toBeCloseTo(100)
+  })
 
   it('normalizes out-of-bounds or negative fractions cleanly', () => {
     // -0.25 wraps to 0.75 -> (0, 100); 1.25 wraps to 0.25 -> (100, 0)
-    const centers = resolveTabCenters(squareContour, 2, [-0.25, 1.25]);
+    const centers = resolveTabCenters(squareContour, 2, [-0.25, 1.25])
 
-    expect(centers[0].x).toBeCloseTo(0);
-    expect(centers[0].y).toBeCloseTo(100);
+    expect(centers[0][0]).toBeCloseTo(0)
+    expect(centers[0][1]).toBeCloseTo(100)
 
-    expect(centers[1].x).toBeCloseTo(100);
-    expect(centers[1].y).toBeCloseTo(0);
-  });
+    expect(centers[1][0]).toBeCloseTo(100)
+    expect(centers[1][1]).toBeCloseTo(0)
+  })
 
   it('falls back to evenly spaced tabs when customPositions is undefined or empty', () => {
-    const centers = resolveTabCenters(squareContour, 4, []);
+    const centers = resolveTabCenters(squareContour, 4, [])
 
-    expect(centers).toHaveLength(4);
-    expect(centers[0]).toEqual({ x: 0, y: 0 });
-    expect(centers[1]).toEqual({ x: 100, y: 0 });
-    expect(centers[2]).toEqual({ x: 100, y: 100 });
-    expect(centers[3]).toEqual({ x: 0, y: 100 });
-  });
-});
+    expect(centers).toHaveLength(4)
+    expect(centers[0]).toEqual([0, 0])
+    expect(centers[1]).toEqual([100, 0])
+    expect(centers[2]).toEqual([100, 100])
+    expect(centers[3]).toEqual([0, 100])
+  })
+})
 
 describe('projectPointToNormalizedContour', () => {
   it('projects a dragged pointer onto the closest contour edge', () => {
     // Pointer slightly below the midpoint of the bottom edge (50, 0)
-    const t = projectPointToNormalizedContour({ x: 50, y: -12 }, squareContour);
-    expect(t).toBeCloseTo(0.125);
-  });
+    const t = projectPointToNormalizedContour([50, -12], squareContour)
+    expect(t).toBeCloseTo(0.125)
+  })
 
   it('clamps pointer projections to segment corners cleanly', () => {
     // Pointer near top-right corner (100, 100) -> 0.50 of 400mm perimeter
-    const t = projectPointToNormalizedContour({ x: 115, y: 120 }, squareContour);
-    expect(t).toBeCloseTo(0.5);
-  });
-});
+    const t = projectPointToNormalizedContour([115, 120], squareContour)
+    expect(t).toBeCloseTo(0.5)
+  })
+})
 
 describe('sortShapesForToolpath', () => {
   const baseSettings: Omit<CutSettings, 'cutType' | 'cutOrder'> = {
@@ -785,27 +784,27 @@ describe('sortShapesForToolpath', () => {
     tabCount: 0,
     tabWidth: 5,
     tabHeight: 2,
-  };
+  }
 
   it('defaults to cutting pockets and inside holes before outside profiles', () => {
     const shapes = [
       { id: 'outer', cutSettings: { ...baseSettings, cutType: 'outside' as const } },
       { id: 'hole', cutSettings: { ...baseSettings, cutType: 'inside' as const } },
       { id: 'pocket', cutSettings: { ...baseSettings, cutType: 'pocket' as const } },
-    ];
+    ]
 
-    const sorted = sortShapesForToolpath(shapes);
-    expect(sorted.map((s) => s.id)).toEqual(['pocket', 'hole', 'outer']);
-  });
+    const sorted = sortShapesForToolpath(shapes)
+    expect(sorted.map((s: { id: string }) => s.id)).toEqual(['pocket', 'hole', 'outer'])
+  })
 
   it('overrides default priority when explicit cutOrder indices are assigned', () => {
     const shapes = [
       { id: 'pocket', cutSettings: { ...baseSettings, cutType: 'pocket' as const, cutOrder: 2 } },
       { id: 'outer', cutSettings: { ...baseSettings, cutType: 'outside' as const, cutOrder: 0 } },
       { id: 'hole', cutSettings: { ...baseSettings, cutType: 'inside' as const, cutOrder: 1 } },
-    ];
+    ]
 
-    const sorted = sortShapesForToolpath(shapes);
-    expect(sorted.map((s) => s.id)).toEqual(['outer', 'hole', 'pocket']);
-  });
-});
+    const sorted = sortShapesForToolpath(shapes)
+    expect(sorted.map((s: { id: string }) => s.id)).toEqual(['outer', 'hole', 'pocket'])
+  })
+})
